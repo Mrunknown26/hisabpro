@@ -1,6 +1,3 @@
-CREATE USER 'hisabpro_user'@'127.0.0.1'
-IDENTIFIED BY '123456';
-
-GRANT SELECT, INSERT, UPDATE, DELETE
-ON hisabpro.*
-TO 'hisabpro_user'@'127.0.0.1';
+-- Create the database and dedicated application user as a MySQL administrator.
+-- Apply server/migrations through npm run migrate using a migration-capable account.
+CREATE DATABASE IF NOT EXISTS hisabpro CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

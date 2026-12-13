@@ -1,0 +1,24 @@
+<service>
+  <id>HisabPro</id>
+  <name>HisabPro</name>
+  <description>Private local accounting and inventory server</description>
+  <executable>node.exe</executable>
+  <arguments>--env-file="%ProgramData%\HisabPro\config\.env" "%BASE%\server\index.js"</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="15 sec"/>
+  <onfailure action="restart" delay="45 sec"/>
+  <onfailure action="restart" delay="120 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>40 sec</stoptimeout>
+  <env name="NODE_ENV" value="production"/>
+  <logpath>%ProgramData%\HisabPro\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>4</keepFiles>
+  </log>
+  <serviceaccount>
+    <username>NT AUTHORITY\LocalService</username>
+  </serviceaccount>
+</service>

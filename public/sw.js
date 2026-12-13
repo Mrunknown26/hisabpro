@@ -1,4 +1,30 @@
-const CACHE='hisabpro-shell-v1';
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);const r=await fetch('/',{cache:'reload'});if(!r.ok)throw Error('Shell unavailable');const html=await r.clone().text();await c.put('/',r);const paths=[...html.matchAll(/(?:src|href)="(\/assets\/[^\"]+)"/g)].map(m=>m[1]);await c.addAll([...paths,'/manifest.webmanifest','/icon-192.png','/icon-512.png']);})()));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('hisabpro-shell-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||u.pathname.startsWith('/api/'))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('/')));return;}if(u.pathname.startsWith('/assets/')||u.pathname.startsWith('/icon-')||u.pathname==='/manifest.webmanifest')e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});
+const cacheName = 'hisabpro-shell-__HP_REVISION__';
+const shell = /*__HP_SHELL__*/ [];
+const staticPaths = new Set(shell.slice(1));
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(cacheName).then(cache =>
+    cache.addAll(shell.map(url => new Request(url,{ cache:'reload' })))));
+});
+self.addEventListener('message', event => {
+  if (event.data?.type === 'ACTIVATE') self.skipWaiting();
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith('hisabpro-shell-') && key !== cacheName)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== location.origin
+    || /^\/(?:api|socket\.io)(?:\/|$)/.test(url.pathname)) return;
+  if (request.mode === 'navigate') {
+    event.respondWith(caches.open(cacheName).then(async cache => await cache.match('/') || fetch(request)));
+  } else if (staticPaths.has(url.pathname)) {
+    event.respondWith(caches.open(cacheName).then(async cache => await cache.match(request) || fetch(request)));
+  }
+});
